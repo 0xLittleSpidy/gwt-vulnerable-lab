@@ -1,5 +1,7 @@
 # Apex Global Management - Enterprise Intranet (Vulnerable GWT Lab)
 
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/0xLittleSpidy/gwt-vulnerable-lab)
+
 A realistic corporate intranet web application built with Google Web Toolkit (GWT 2.11.0), Java 17, and Tomcat 9, designed for security research, source-code analysis, and penetration testing practice against GWT-RPC endpoints.
 
 The application reflects a genuine corporate staff portal with multi-permutation compilation, deferred JavaScript code-splitting, an embedded H2 database, and six intentional GWT-RPC vulnerabilities.
@@ -13,6 +15,16 @@ The application reflects a genuine corporate staff portal with multi-permutation
 - **Code Splitting**: Dynamic fragment loading (`GWT.runAsync`) for administrative modules (`deferredjs/{permutation}/1.cache.js`).
 - **Backend**: Standard GWT-RPC servlets (`RemoteServiceServlet`) hosted on Apache Tomcat 9 (Java 17).
 - **Database**: Embedded H2 database engine (`jdbc:h2:mem:apexintranet`) auto-initialized with enterprise seed records.
+
+---
+
+## Instant Cloud Launch (GitHub Codespaces)
+
+Run the lab in your web browser with zero local installation:
+
+1. Click the **Open in GitHub Codespaces** badge above (or navigate to `Code -> Codespaces -> Create codespace on main`).
+2. The cloud container initializes and automatically runs `python3 lab.py --on`.
+3. Port 8080 automatically forwards and opens the portal directly in a new browser tab.
 
 ---
 
