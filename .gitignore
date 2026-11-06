@@ -1,0 +1,8 @@
+target/
+*.war
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.DS_Store
