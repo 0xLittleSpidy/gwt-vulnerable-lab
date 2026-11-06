@@ -1,6 +1,7 @@
 # Apex Global Management - Enterprise Intranet (Vulnerable GWT Lab)
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/0xLittleSpidy/gwt-vulnerable-lab)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/0xLittleSpidy/gwt-vulnerable-lab)
 
 A realistic corporate intranet web application built with Google Web Toolkit (GWT 2.11.0), Java 17, and Tomcat 9, designed for security research, source-code analysis, and penetration testing practice against GWT-RPC endpoints.
 
@@ -18,13 +19,17 @@ The application reflects a genuine corporate staff portal with multi-permutation
 
 ---
 
-## Instant Cloud Launch (GitHub Codespaces)
+## Cloud Deployment Options
 
-Run the lab in your web browser with zero local installation:
-
-1. Click the **Open in GitHub Codespaces** badge above (or navigate to `Code -> Codespaces -> Create codespace on main`).
+### Option 1: GitHub Codespaces (1-Click Instant Run)
+1. Click the **Open in GitHub Codespaces** badge above.
 2. The cloud container initializes and automatically runs `python3 lab.py --on`.
-3. Port 8080 automatically forwards and opens the portal directly in a new browser tab.
+3. Port 8080 automatically forwards and opens the portal directly in your browser.
+
+### Option 2: Render.com (Free 24/7 Web Service)
+1. Click the **Deploy to Render** badge above (or import the repository at [dashboard.render.com](https://dashboard.render.com)).
+2. Render detects `render.yaml` and builds the Docker container automatically.
+3. Once the build completes, Render provides a public HTTPS URL (e.g. `https://apex-gwt-intranet.onrender.com`).
 
 ---
 

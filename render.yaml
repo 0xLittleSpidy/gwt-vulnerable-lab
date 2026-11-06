@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: apex-gwt-intranet
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: oregon
+    branch: main
+    healthCheckPath: /
+    envVars:
+      - key: CATALINA_OPTS
+        value: -Xms128m -Xmx384m
