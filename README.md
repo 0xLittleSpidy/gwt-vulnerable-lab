@@ -16,24 +16,44 @@ The application reflects a genuine corporate staff portal with multi-permutation
 
 ---
 
-## Quick Start (Docker)
+## Quick Start (Python Controller)
 
-The fastest and most reliable way to spin up the lab is using Docker Compose:
+The repository provides a single-command Python utility `lab.py` to manage the server lifecycle and verify readiness:
+
+### Start Server
+```bash
+python3 lab.py --on
+```
+This automatically starts the Docker container and polls until the GWT application is initialized and returning HTTP 200.
+
+### Stop Server
+```bash
+python3 lab.py --off
+```
+This tears down the container and releases port 8080.
+
+### Additional Commands
+```bash
+python3 lab.py --status   # Check container status and HTTP health
+python3 lab.py --logs     # Tail live container logs
+python3 lab.py --rebuild  # Recompile and restart container
+```
+
+---
+
+## Alternative Quick Start (Docker Compose)
+
+You can also run standard Docker Compose directly:
 
 ```bash
-docker compose up --build
+docker compose up -d
+docker compose down
 ```
 
 Once running, access the intranet portal in your browser:
 
 ```
 http://localhost:8080/
-```
-
-To stop the container:
-
-```bash
-docker compose down
 ```
 
 ---
