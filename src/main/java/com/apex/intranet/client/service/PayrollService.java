@@ -10,5 +10,5 @@ import java.util.List;
 public interface PayrollService extends RemoteService {
     PayrollRecordDTO getPayrollDetails(long recordId);
     List<PayrollRecordDTO> getEmployeePayrollHistory(long employeeId);
-    boolean updateDirectDeposit(long employeeId, String routingNumber, String accountNumber, String xsrfToken);
+    boolean updateDirectDeposit(long employeeId, String accountNumber, String xsrfToken);
 }

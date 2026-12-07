@@ -20,9 +20,7 @@ CREATE TABLE IF NOT EXISTS payroll_records (
     pay_period VARCHAR(32) NOT NULL,
     base_salary DOUBLE PRECISION NOT NULL,
     bonus DOUBLE PRECISION NOT NULL,
-    deductions DOUBLE PRECISION NOT NULL,
     net_pay DOUBLE PRECISION NOT NULL,
-    bank_routing_number VARCHAR(32) NOT NULL,
     bank_account_number VARCHAR(32) NOT NULL,
     FOREIGN KEY (employee_id) REFERENCES employees(id)
 );
@@ -54,10 +52,20 @@ MERGE INTO employees KEY(id) VALUES
 (100000000004, 'admin', 'ApexSuperSec99!', 'Apex Administrator', 'admin@apexcorp.internal', 'Executive', 'Chief Security Officer', '+1-555-0107', 'SecOps Desk (+1-555-0108)', 'ROLE_ADMIN', TRUE);
 
 MERGE INTO payroll_records KEY(record_id) VALUES
-(500000000001, 100000000001, 'John Doe', 'Engineering', '2026-10', 8500.0, 1200.0, 2200.0, 7500.0, '021000021', '9876543210'),
-(500000000002, 100000000002, 'Alice Smith', 'Marketing', '2026-10', 7200.0, 800.0, 1800.0, 6200.0, '021000021', '8765432109'),
-(500000000003, 100000000003, 'Mark Manager', 'Finance', '2026-10', 14500.0, 4500.0, 4800.0, 14200.0, '021000021', '7654321098'),
-(500000000004, 100000000004, 'Apex Administrator', 'Executive', '2026-10', 32000.0, 25000.0, 12000.0, 45000.0, '021000021', '1122334455');
+(500000000001, 100000000001, 'John Doe', 'Engineering', '2026-10', 8500.0, 1200.0, 7500.0, '9876543210'),
+(500000000005, 100000000001, 'John Doe', 'Engineering', '2026-09', 8500.0, 0.0, 6600.0, '9876543210'),
+(500000000006, 100000000001, 'John Doe', 'Engineering', '2026-08', 8500.0, 500.0, 7000.0, '9876543210'),
+(500000000007, 100000000001, 'John Doe', 'Engineering', '2026-07', 8200.0, 0.0, 6400.0, '9876543210'),
+(500000000002, 100000000002, 'Alice Smith', 'Marketing', '2026-10', 7200.0, 800.0, 6200.0, '8765432109'),
+(500000000008, 100000000002, 'Alice Smith', 'Marketing', '2026-09', 7200.0, 0.0, 5600.0, '8765432109'),
+(500000000009, 100000000002, 'Alice Smith', 'Marketing', '2026-08', 7000.0, 400.0, 5800.0, '8765432109'),
+(500000000003, 100000000003, 'Mark Manager', 'Finance', '2026-10', 14500.0, 4500.0, 14200.0, '7654321098'),
+(500000000010, 100000000003, 'Mark Manager', 'Finance', '2026-09', 14500.0, 1000.0, 11800.0, '7654321098'),
+(500000000011, 100000000003, 'Mark Manager', 'Finance', '2026-08', 14500.0, 1500.0, 12200.0, '7654321098'),
+(500000000012, 100000000003, 'Mark Manager', 'Finance', '2026-07', 14000.0, 0.0, 10800.0, '7654321098'),
+(500000000013, 100000000003, 'Mark Manager', 'Finance', '2026-06', 14000.0, 2000.0, 12300.0, '7654321098'),
+(500000000004, 100000000004, 'Apex Administrator', 'Executive', '2026-10', 32000.0, 25000.0, 45000.0, '1122334455'),
+(500000000014, 100000000004, 'Apex Administrator', 'Executive', '2026-09', 32000.0, 10000.0, 33000.0, '1122334455');
 
 MERGE INTO support_tickets KEY(id) VALUES
 (1, 'asmith', 'Cafeteria feedback', 'Can we please have more gluten-free and vegan options in the 4th floor cafeteria?', 'Facilities', 'RESOLVED', '2026-10-15 09:30:00'),

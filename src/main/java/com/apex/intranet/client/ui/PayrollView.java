@@ -29,7 +29,6 @@ public class PayrollView extends Composite {
     private final FlexTable table = new FlexTable();
 
     // Direct deposit update
-    private final TextBox txtRouting = new TextBox();
     private final TextBox txtAccount = new TextBox();
     private final Button btnUpdateDeposit = new Button("Update Banking Information");
 
@@ -40,7 +39,7 @@ public class PayrollView extends Composite {
         FlowPanel container = new FlowPanel();
         container.setStyleName("content-container");
 
-        HTML heading = new HTML("<h2 class='page-heading'>Compensation & Payroll Statements</h2><p class='page-desc'>Review corporate disbursement history, monthly salary statements, and direct deposit routing.</p>");
+        HTML heading = new HTML("<h2 class='page-heading'>Compensation & Payroll Statements</h2><p class='page-desc'>Review corporate disbursement history, monthly salary statements, and direct deposit account details.</p>");
         container.add(heading);
 
         lblStatus.setStyleName("alert-message");
@@ -57,10 +56,8 @@ public class PayrollView extends Composite {
         table.setText(0, 1, "Pay Period");
         table.setText(0, 2, "Base Salary");
         table.setText(0, 3, "Bonus");
-        table.setText(0, 4, "Deductions");
-        table.setText(0, 5, "Net Disbursement");
-        table.setText(0, 6, "Bank Routing");
-        table.setText(0, 7, "Account #");
+        table.setText(0, 4, "Net Disbursement");
+        table.setText(0, 5, "Account #");
         container.add(table);
 
         // Direct Deposit Form
@@ -88,7 +85,7 @@ public class PayrollView extends Composite {
 
                 if (records == null || records.isEmpty()) {
                     table.setText(1, 0, "No previous payroll statements on file.");
-                    table.getFlexCellFormatter().setColSpan(1, 0, 8);
+                    table.getFlexCellFormatter().setColSpan(1, 0, 6);
                     return;
                 }
 
@@ -100,11 +97,10 @@ public class PayrollView extends Composite {
                     table.setText(row, 1, rec.getPayPeriod());
                     table.setText(row, 2, cur.format(rec.getBaseSalary()));
                     table.setText(row, 3, cur.format(rec.getBonus()));
-                    table.setText(row, 4, cur.format(rec.getDeductions()));
-                    table.setText(row, 5, cur.format(rec.getNetPay()));
-                    table.setText(row, 6, rec.getBankRoutingNumber());
-                    table.setText(row, 7, rec.getBankAccountNumber());
+                    table.setText(row, 4, cur.format(rec.getNetPay()));
+                    table.setText(row, 5, rec.getBankAccountNumber());
                 }
+                txtAccount.setText(records.get(0).getBankAccountNumber());
             }
         });
     }
@@ -113,22 +109,14 @@ public class PayrollView extends Composite {
         FlowPanel depositPanel = new FlowPanel();
         depositPanel.setStyleName("deposit-panel");
 
-        HTML title = new HTML("<h3>Direct Deposit Routing Preferences</h3><p class='page-desc'>Configure ACH banking information for electronic fund transfer.</p>");
+        HTML title = new HTML("<h3>Direct Deposit Preferences</h3><p class='page-desc'>Configure ACH bank account number for electronic fund transfer.</p>");
         depositPanel.add(title);
 
         FlowPanel form = new FlowPanel();
 
-        Label lblR = new Label("Routing Transit Number (ABA)");
-        lblR.setStyleName("form-label");
-        txtRouting.setStyleName("form-control");
-        txtRouting.setText("021000021");
-        form.add(lblR);
-        form.add(txtRouting);
-
         Label lblA = new Label("Account Number");
         lblA.setStyleName("form-label");
         txtAccount.setStyleName("form-control");
-        txtAccount.setText("9876543210");
         form.add(lblA);
         form.add(txtAccount);
 
@@ -146,17 +134,16 @@ public class PayrollView extends Composite {
     }
 
     private void saveDirectDeposit() {
-        String r = txtRouting.getText().trim();
         String a = txtAccount.getText().trim();
 
-        if (r.isEmpty() || a.isEmpty()) {
-            lblStatus.setText("Routing and Account numbers cannot be blank.");
+        if (a.isEmpty()) {
+            lblStatus.setText("Account number cannot be blank.");
             lblStatus.setStyleName("alert-message alert-error");
             lblStatus.setVisible(true);
             return;
         }
 
-        payrollService.updateDirectDeposit(session.getEmployeeId(), r, a, session.getXsrfToken(), new AsyncCallback<Boolean>() {
+        payrollService.updateDirectDeposit(session.getEmployeeId(), a, session.getXsrfToken(), new AsyncCallback<Boolean>() {
             @Override
             public void onFailure(Throwable caught) {
                 lblStatus.setText("Banking update failed: " + caught.getMessage());
@@ -167,12 +154,12 @@ public class PayrollView extends Composite {
             @Override
             public void onSuccess(Boolean success) {
                 if (Boolean.TRUE.equals(success)) {
-                    lblStatus.setText("Direct deposit routing successfully updated.");
+                    lblStatus.setText("Direct deposit account successfully updated.");
                     lblStatus.setStyleName("alert-message alert-success");
                     lblStatus.setVisible(true);
                     loadUserPayrollHistory();
                 } else {
-                    lblStatus.setText("Banking institution rejected the routing submission.");
+                    lblStatus.setText("Banking institution rejected the account submission.");
                     lblStatus.setStyleName("alert-message alert-error");
                     lblStatus.setVisible(true);
                 }

@@ -146,15 +146,15 @@ When analyzing parameters representing database IDs or monetary amounts typed as
 
 ### Scenario 1: IDOR / BOLA with 64-Bit Long Tokens
 - **Endpoint**: `/intranet/payrollService`
-- **Method**: `PayrollRecordDTO getPayrollDetails(long recordId)`
-- **Vulnerability**: Insecure Direct Object Reference on 64-bit payroll record keys.
-- **Description**: The server accepts a 64-bit `recordId` and returns the employee's payroll statement (including salary, bonus, deductions, and bank account numbers) without verifying if the caller owns the record or holds auditor privileges.
+- **Method**: `List<PayrollRecordDTO> getEmployeePayrollHistory(long employeeId)` (and `getPayrollDetails(long recordId)`)
+- **Vulnerability**: Insecure Direct Object Reference on 64-bit employee and payroll record keys.
+- **Description**: The server accepts a 64-bit `employeeId` (or `recordId`) and returns the employee's payroll statement (including salary, bonus, and bank account number) without verifying if the caller owns the record or holds auditor privileges.
 - **Testing Approach**:
-  1. Log in as standard employee `jdoe` and inspect your statement (`500000000001`).
-  2. Intercept the GWT-RPC request to `/intranet/payrollService`.
-  3. Locate the encoded 64-bit integer token corresponding to the statement ID.
-  4. Sweep or increment the ID towards `500000000004` (Executive payroll record).
-  5. Verify that confidential compensation data and banking coordinates for the Administrator are returned in the `//OK` response.
+  1. Log in as standard employee `jdoe` and open **Payroll & Compensation** (`100000000001`).
+  2. Intercept the automatic GWT-RPC request to `/intranet/payrollService` (`getEmployeePayrollHistory`).
+  3. Locate the encoded 64-bit integer token corresponding to the employee ID.
+  4. Sweep or increment the ID towards `100000000004` (Executive payroll record).
+  5. Verify that confidential compensation data and bank account number for the Administrator are returned in the `//OK` response.
 
 ---
 
@@ -213,9 +213,9 @@ When analyzing parameters representing database IDs or monetary amounts typed as
 
 ### Scenario 6: GWT-RPC XSRF Token Enforcement Flaw
 - **Endpoint**: `/intranet/payrollService`
-- **Method**: `boolean updateDirectDeposit(long employeeId, String routingNumber, String accountNumber, String xsrfToken)`
+- **Method**: `boolean updateDirectDeposit(long employeeId, String accountNumber, String xsrfToken)`
 - **Vulnerability**: Incomplete XSRF token validation logic.
-- **Description**: The backend method expects an `xsrfToken` parameter and validates that if supplied, it must begin with `xsrf_`. However, if the token parameter is omitted or set to null/empty in the serialized GWT-RPC stream, the validation logic is bypassed entirely, updating the employee's bank routing details.
+- **Description**: The backend method expects an `xsrfToken` parameter and validates that if supplied, it must begin with `xsrf_`. However, if the token parameter is omitted or set to null/empty in the serialized GWT-RPC stream, the validation logic is bypassed entirely, updating the employee's bank account number.
 - **Testing Approach**:
   1. Intercept a legitimate direct deposit update request.
   2. Modify the `xsrfToken` parameter in the GWT-RPC stream to an empty string or null token representation.

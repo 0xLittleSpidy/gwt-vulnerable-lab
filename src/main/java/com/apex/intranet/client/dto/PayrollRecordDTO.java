@@ -12,15 +12,13 @@ public class PayrollRecordDTO implements Serializable {
     private String payPeriod;
     private double baseSalary;
     private double bonus;
-    private double deductions;
     private double netPay;
-    private String bankRoutingNumber;
     private String bankAccountNumber;
 
     public PayrollRecordDTO() {
     }
 
-    public PayrollRecordDTO(long recordId, long employeeId, String employeeName, String department, String payPeriod, double baseSalary, double bonus, double deductions, double netPay, String bankRoutingNumber, String bankAccountNumber) {
+    public PayrollRecordDTO(long recordId, long employeeId, String employeeName, String department, String payPeriod, double baseSalary, double bonus, double netPay, String bankAccountNumber) {
         this.recordId = recordId;
         this.employeeId = employeeId;
         this.employeeName = employeeName;
@@ -28,9 +26,7 @@ public class PayrollRecordDTO implements Serializable {
         this.payPeriod = payPeriod;
         this.baseSalary = baseSalary;
         this.bonus = bonus;
-        this.deductions = deductions;
         this.netPay = netPay;
-        this.bankRoutingNumber = bankRoutingNumber;
         this.bankAccountNumber = bankAccountNumber;
     }
 
@@ -90,28 +86,12 @@ public class PayrollRecordDTO implements Serializable {
         this.bonus = bonus;
     }
 
-    public double getDeductions() {
-        return deductions;
-    }
-
-    public void setDeductions(double deductions) {
-        this.deductions = deductions;
-    }
-
     public double getNetPay() {
         return netPay;
     }
 
     public void setNetPay(double netPay) {
         this.netPay = netPay;
-    }
-
-    public String getBankRoutingNumber() {
-        return bankRoutingNumber;
-    }
-
-    public void setBankRoutingNumber(String bankRoutingNumber) {
-        this.bankRoutingNumber = bankRoutingNumber;
     }
 
     public String getBankAccountNumber() {

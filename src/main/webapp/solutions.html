@@ -598,7 +598,7 @@ After:  ...|ROLE_ADMIN|...
             </p>
             <div class="meta-grid">
                 <div><span class="meta-label">Endpoint</span><code>/intranet/payrollService</code></div>
-                <div><span class="meta-label">RPC Method</span><code>updateDirectDeposit(long, String, String, String)</code></div>
+                <div><span class="meta-label">RPC Method</span><code>updateDirectDeposit(long, String, String)</code></div>
                 <div><span class="meta-label">Bypass Condition</span><code>xsrfToken == null</code> or empty string</div>
             </div>
 
@@ -606,7 +606,7 @@ After:  ...|ROLE_ADMIN|...
                 <summary>Walkthrough &amp; Solution</summary>
                 <div class="spoiler-body">
                     <ol>
-                        <li>Open <strong>Payroll &amp; Compensation</strong> and submit a direct deposit update (routing and account numbers).</li>
+                        <li>Open <strong>Payroll &amp; Compensation</strong> and submit a direct deposit update (bank account number).</li>
                         <li>Intercept the <code>POST /intranet/payrollService</code> request calling <code>updateDirectDeposit</code>.</li>
                         <li>Notice that sending an invalid token like <code>bad_token</code> fails (returns <code>false</code>) because the server checks <code>xsrfToken.startsWith("xsrf_")</code>.</li>
                         <li>Replace the <code>xsrfToken</code> string index in the parameter stream with <code>0</code> (representing Java <code>null</code> in GWT-RPC) or an empty string entry.</li>
@@ -614,7 +614,7 @@ After:  ...|ROLE_ADMIN|...
                     </ol>
                     <div class="code-block-wrap">
                         <button type="button" class="copy-btn" data-copy>Copy</button>
-                        <pre>// In updateDirectDeposit(long employeeId, String routingNumber, String accountNumber, String xsrfToken):
+                        <pre>// In updateDirectDeposit(long employeeId, String accountNumber, String xsrfToken):
 // Set the final string index (xsrfToken) to 0 (null) in the GWT-RPC index stream.</pre>
                     </div>
                 </div>
