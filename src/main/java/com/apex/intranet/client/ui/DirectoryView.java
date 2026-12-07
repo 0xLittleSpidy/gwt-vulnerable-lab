@@ -5,6 +5,7 @@ import com.apex.intranet.client.dto.EmployeeDTO;
 import com.apex.intranet.client.dto.UserSessionDTO;
 import com.apex.intranet.client.service.EmployeeService;
 import com.apex.intranet.client.service.EmployeeServiceAsync;
+import com.apex.intranet.client.util.RoleUtils;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
@@ -30,13 +31,6 @@ public class DirectoryView extends Composite {
     private final Button btnSearch = new Button("Search Directory");
     private final Label lblStatus = new Label();
     private final FlexTable table = new FlexTable();
-
-    // Edit Profile Modal / Form
-    private final FlowPanel editPanel = new FlowPanel();
-    private final TextBox txtPhone = new TextBox();
-    private final TextBox txtEmergency = new TextBox();
-    private final Button btnSaveProfile = new Button("Save Profile Changes");
-    private EmployeeDTO currentEditingEmployee = null;
 
     public DirectoryView(ApexIntranet app, UserSessionDTO session) {
         this.app = app;
@@ -88,13 +82,8 @@ public class DirectoryView extends Composite {
         table.setText(0, 3, "Position");
         table.setText(0, 4, "Email");
         table.setText(0, 5, "Phone");
-        table.setText(0, 6, "Access Role");
-        table.setText(0, 7, "Action");
+        table.setText(0, 6, "Role");
         container.add(table);
-
-        // Edit Profile Section
-        buildEditPanel();
-        container.add(editPanel);
 
         initWidget(container);
         executeSearch();
@@ -129,7 +118,7 @@ public class DirectoryView extends Composite {
 
         if (results == null || results.isEmpty()) {
             table.setText(1, 0, "No employee records matched the search criteria.");
-            table.getFlexCellFormatter().setColSpan(1, 0, 8);
+            table.getFlexCellFormatter().setColSpan(1, 0, 7);
             return;
         }
 
@@ -142,97 +131,7 @@ public class DirectoryView extends Composite {
             table.setText(row, 3, emp.getPosition());
             table.setText(row, 4, emp.getEmail());
             table.setText(row, 5, emp.getPhone());
-            table.setText(row, 6, emp.getRole());
-
-            boolean canEdit = "ROLE_ADMIN".equals(session.getRole()) || emp.getId() == session.getEmployeeId();
-            if (canEdit) {
-                Button btnEdit = new Button("Edit Profile");
-                btnEdit.setStyleName("btn btn-sm btn-outline-primary");
-                btnEdit.addClickHandler(new ClickHandler() {
-                    @Override
-                    public void onClick(ClickEvent event) {
-                        openEditPanel(emp);
-                    }
-                });
-                table.setWidget(row, 7, btnEdit);
-            } else {
-                Label lblReadOnly = new Label("View Only");
-                lblReadOnly.setStyleName("text-muted");
-                table.setWidget(row, 7, lblReadOnly);
-            }
+            table.setText(row, 6, RoleUtils.formatRole(emp.getRole()));
         }
-    }
-
-    private void buildEditPanel() {
-        editPanel.setStyleName("edit-profile-card");
-        editPanel.setVisible(false);
-
-        HTML editTitle = new HTML("<h3>Update Employee Profile</h3>");
-        editPanel.add(editTitle);
-
-        FlowPanel form = new FlowPanel();
-
-        Label lblP = new Label("Phone Number");
-        lblP.setStyleName("form-label");
-        txtPhone.setStyleName("form-control");
-        form.add(lblP);
-        form.add(txtPhone);
-
-        Label lblE = new Label("Emergency Contact Info");
-        lblE.setStyleName("form-label");
-        txtEmergency.setStyleName("form-control");
-        form.add(lblE);
-        form.add(txtEmergency);
-
-        btnSaveProfile.setStyleName("btn btn-success mt-2");
-        btnSaveProfile.addClickHandler(new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                saveProfileChanges();
-            }
-        });
-        form.add(btnSaveProfile);
-
-        editPanel.add(form);
-    }
-
-    private void openEditPanel(EmployeeDTO emp) {
-        this.currentEditingEmployee = emp;
-        txtPhone.setText(emp.getPhone());
-        txtEmergency.setText(emp.getEmergencyContact());
-        editPanel.setVisible(true);
-    }
-
-    private void saveProfileChanges() {
-        if (currentEditingEmployee == null) {
-            return;
-        }
-
-        currentEditingEmployee.setPhone(txtPhone.getText().trim());
-        currentEditingEmployee.setEmergencyContact(txtEmergency.getText().trim());
-
-        employeeService.updateProfile(currentEditingEmployee, new AsyncCallback<Boolean>() {
-            @Override
-            public void onFailure(Throwable caught) {
-                lblStatus.setText("Profile update failed: " + caught.getMessage());
-                lblStatus.setStyleName("alert-message alert-error");
-                lblStatus.setVisible(true);
-            }
-
-            @Override
-            public void onSuccess(Boolean success) {
-                if (Boolean.TRUE.equals(success)) {
-                    lblStatus.setText("Profile updated successfully.");
-                    lblStatus.setStyleName("alert-message alert-success");
-                    lblStatus.setVisible(true);
-                    editPanel.setVisible(false);
-                    executeSearch();
-                } else {
-                    lblStatus.setText("Server reported update failure.");
-                    lblStatus.setStyleName("alert-message alert-error");
-                    lblStatus.setVisible(true);
-                }
-            }
-        });
     }
 }

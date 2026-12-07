@@ -33,7 +33,7 @@ public class SupportTicketsView extends Composite {
     private final TextBox txtTitle = new TextBox();
     private final ListBox lbCategory = new ListBox();
     private final TextArea txtContent = new TextArea();
-    private final Button btnSubmit = new Button("Submit Request / Post");
+    private final Button btnSubmit = new Button("Submit");
 
     public SupportTicketsView(ApexIntranet app, UserSessionDTO session) {
         this.app = app;
@@ -42,7 +42,7 @@ public class SupportTicketsView extends Composite {
         FlowPanel container = new FlowPanel();
         container.setStyleName("content-container");
 
-        HTML heading = new HTML("<h2 class='page-heading'>Corporate Announcements & Internal Support</h2><p class='page-desc'>Publish internal notices, submit facility requests, and report corporate operational issues.</p>");
+        HTML heading = new HTML("<h2 class='page-heading'>Corporate Announcements</h2><p class='page-desc'>Publish and review internal corporate notices and updates.</p>");
         container.add(heading);
 
         lblStatus.setStyleName("alert-message");
@@ -53,7 +53,7 @@ public class SupportTicketsView extends Composite {
         FlowPanel formCard = new FlowPanel();
         formCard.setStyleName("ticket-form-card");
 
-        HTML formTitle = new HTML("<h3>Submit New Ticket or Announcement</h3>");
+        HTML formTitle = new HTML("<h3>Post New Announcement</h3>");
         formCard.add(formTitle);
 
         FlowPanel form = new FlowPanel();
@@ -61,17 +61,17 @@ public class SupportTicketsView extends Composite {
         Label lblT = new Label("Subject / Title");
         lblT.setStyleName("form-label");
         txtTitle.setStyleName("form-control");
-        txtTitle.getElement().setAttribute("placeholder", "Brief summary of request or notice");
+        txtTitle.getElement().setAttribute("placeholder", "Brief summary of announcement");
         form.add(lblT);
         form.add(txtTitle);
 
         Label lblC = new Label("Category");
         lblC.setStyleName("form-label");
         lbCategory.setStyleName("form-control");
-        lbCategory.addItem("Facilities & Office", "Facilities");
-        lbCategory.addItem("IT & Systems Support", "IT Support");
-        lbCategory.addItem("Corporate Announcements", "Announcements");
-        lbCategory.addItem("General Feedback", "General");
+        lbCategory.addItem("Company News", "Company News");
+        lbCategory.addItem("Engineering", "Engineering");
+        lbCategory.addItem("HR & Benefits", "HR & Benefits");
+        lbCategory.addItem("General", "General");
         form.add(lblC);
         form.add(lbCategory);
 
@@ -79,7 +79,7 @@ public class SupportTicketsView extends Composite {
         lblMsg.setStyleName("form-label");
         txtContent.setStyleName("form-control textarea-input");
         txtContent.setVisibleLines(4);
-        txtContent.getElement().setAttribute("placeholder", "Provide details, formatted notices, or notes...");
+        txtContent.getElement().setAttribute("placeholder", "Provide announcement details or formatted notices...");
         form.add(lblMsg);
         form.add(txtContent);
 
@@ -95,8 +95,8 @@ public class SupportTicketsView extends Composite {
         formCard.add(form);
         container.add(formCard);
 
-        // Tickets & Feed
-        HTML feedTitle = new HTML("<h3 class='section-subtitle'>Recent Internal Notices & Support Stream</h3>");
+        // Announcements Feed
+        HTML feedTitle = new HTML("<h3 class='section-subtitle'>Recent Announcements</h3>");
         container.add(feedTitle);
 
         ticketsListPanel.setStyleName("tickets-feed");
@@ -110,7 +110,7 @@ public class SupportTicketsView extends Composite {
         supportService.getTickets(new AsyncCallback<List<SupportTicketDTO>>() {
             @Override
             public void onFailure(Throwable caught) {
-                lblStatus.setText("Failed to load tickets: " + caught.getMessage());
+                lblStatus.setText("Failed to load announcements: " + caught.getMessage());
                 lblStatus.setStyleName("alert-message alert-error");
                 lblStatus.setVisible(true);
             }
@@ -119,7 +119,7 @@ public class SupportTicketsView extends Composite {
             public void onSuccess(List<SupportTicketDTO> list) {
                 ticketsListPanel.clear();
                 if (list == null || list.isEmpty()) {
-                    ticketsListPanel.add(new HTML("<div class='no-records'>No active tickets or notices found.</div>"));
+                    ticketsListPanel.add(new HTML("<div class='no-records'>No announcements found.</div>"));
                     return;
                 }
 
@@ -178,14 +178,14 @@ public class SupportTicketsView extends Composite {
             @Override
             public void onSuccess(Boolean success) {
                 if (Boolean.TRUE.equals(success)) {
-                    lblStatus.setText("Ticket submitted successfully to the stream.");
+                    lblStatus.setText("Announcement published successfully.");
                     lblStatus.setStyleName("alert-message alert-success");
                     lblStatus.setVisible(true);
                     txtTitle.setText("");
                     txtContent.setText("");
                     loadTickets();
                 } else {
-                    lblStatus.setText("Server rejected the ticket submission.");
+                    lblStatus.setText("Server rejected the announcement submission.");
                     lblStatus.setStyleName("alert-message alert-error");
                     lblStatus.setVisible(true);
                 }

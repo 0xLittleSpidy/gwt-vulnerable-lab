@@ -56,7 +56,7 @@ public class PayrollView extends Composite {
         table.setText(0, 1, "Pay Period");
         table.setText(0, 2, "Base Salary");
         table.setText(0, 3, "Bonus");
-        table.setText(0, 4, "Salary");
+        table.setText(0, 4, "Total Salary");
         table.setText(0, 5, "Account #");
         container.add(table);
 
@@ -97,7 +97,7 @@ public class PayrollView extends Composite {
                     table.setText(row, 1, rec.getPayPeriod());
                     table.setText(row, 2, cur.format(rec.getBaseSalary()));
                     table.setText(row, 3, cur.format(rec.getBonus()));
-                    table.setText(row, 4, cur.format(rec.getNetPay()));
+                    table.setText(row, 4, cur.format(rec.getBaseSalary() + rec.getBonus()));
                     table.setText(row, 5, rec.getBankAccountNumber());
                 }
                 txtAccount.setText(records.get(0).getBankAccountNumber());

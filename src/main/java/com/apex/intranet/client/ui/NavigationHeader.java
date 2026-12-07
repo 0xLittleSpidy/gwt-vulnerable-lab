@@ -2,6 +2,7 @@ package com.apex.intranet.client.ui;
 
 import com.apex.intranet.client.ApexIntranet;
 import com.apex.intranet.client.dto.UserSessionDTO;
+import com.apex.intranet.client.util.RoleUtils;
 import com.google.gwt.event.dom.client.ClickEvent;
 import com.google.gwt.event.dom.client.ClickHandler;
 import com.google.gwt.user.client.ui.Button;
@@ -29,9 +30,19 @@ public class NavigationHeader extends Composite {
         FlowPanel userBadge = new FlowPanel();
         userBadge.setStyleName("user-badge");
         HTML userInfo = new HTML("<span class='user-name'>" + session.getFullName() + "</span> " +
-                "<span class='user-role badge-" + session.getRole().toLowerCase() + "'>" + session.getRole() + "</span> " +
+                "<span class='user-role badge-" + session.getRole().toLowerCase() + "'>" + RoleUtils.formatRole(session.getRole()) + "</span> " +
                 "<span class='user-dept'>(" + session.getDepartment() + ")</span>");
         userBadge.add(userInfo);
+
+        Button btnEditProfile = new Button("Edit Profile");
+        btnEditProfile.setStyleName("btn btn-logout");
+        btnEditProfile.addClickHandler(new ClickHandler() {
+            @Override
+            public void onClick(ClickEvent event) {
+                app.showEditProfileView();
+            }
+        });
+        userBadge.add(btnEditProfile);
 
         Button btnLogout = new Button("Sign Out");
         btnLogout.setStyleName("btn btn-logout");
@@ -69,7 +80,7 @@ public class NavigationHeader extends Composite {
         });
         navBar.add(btnPayroll);
 
-        Button btnSupport = new Button("Announcements & Support");
+        Button btnSupport = new Button("Announcements");
         btnSupport.setStyleName("nav-btn");
         btnSupport.addClickHandler(new ClickHandler() {
             @Override

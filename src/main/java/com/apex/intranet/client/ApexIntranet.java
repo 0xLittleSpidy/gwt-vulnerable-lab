@@ -5,6 +5,7 @@ import com.apex.intranet.client.service.AuthService;
 import com.apex.intranet.client.service.AuthServiceAsync;
 import com.apex.intranet.client.ui.AdminManagementView;
 import com.apex.intranet.client.ui.DirectoryView;
+import com.apex.intranet.client.ui.EditProfileView;
 import com.apex.intranet.client.ui.LoginView;
 import com.apex.intranet.client.ui.NavigationHeader;
 import com.apex.intranet.client.ui.PayrollView;
@@ -91,6 +92,12 @@ public class ApexIntranet implements EntryPoint {
     public void showDirectoryView() {
         if (currentSession != null) {
             contentPanel.setWidget(new DirectoryView(this, currentSession));
+        }
+    }
+
+    public void showEditProfileView() {
+        if (currentSession != null) {
+            contentPanel.setWidget(new EditProfileView(this, currentSession));
         }
     }
 

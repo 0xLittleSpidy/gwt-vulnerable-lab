@@ -100,8 +100,8 @@ public class LoginView extends Composite {
 
         addQuickLoginButton(btnGrid, "John Doe (Employee)", "jdoe", "welcome123");
         addQuickLoginButton(btnGrid, "Alice Smith (Employee)", "asmith", "welcome123");
-        addQuickLoginButton(btnGrid, "Mark Manager (Finance)", "mmanager", "manage2026!");
-        addQuickLoginButton(btnGrid, "Apex Admin (Executive)", "admin", "ApexSuperSec99!");
+        addQuickLoginButton(btnGrid, "Mark Vance (Manager)", "mmanager", "manage2026!");
+        addQuickLoginButton(btnGrid, "Elena Rostova (Admin)", "admin", "ApexSuperSec99!");
 
         demoBox.add(btnGrid);
         card.add(demoBox);
