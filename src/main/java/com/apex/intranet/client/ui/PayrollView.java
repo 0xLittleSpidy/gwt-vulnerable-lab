@@ -28,9 +28,7 @@ public class PayrollView extends Composite {
     private final Label lblStatus = new Label();
     private final FlexTable table = new FlexTable();
 
-    // Statement lookup by 64-bit record ID
-    private final TextBox txtRecordId = new TextBox();
-    private final Button btnLookup = new Button("View Statement");
+    // Statement detail card (loaded via Inspect -> getPayrollDetails RPC)
     private final FlowPanel statementCard = new FlowPanel();
 
     // Direct deposit update
@@ -51,28 +49,6 @@ public class PayrollView extends Composite {
         lblStatus.setStyleName("alert-message");
         lblStatus.setVisible(false);
         container.add(lblStatus);
-
-        // Record ID Lookup (IDOR target)
-        FlowPanel lookupBar = new FlowPanel();
-        lookupBar.setStyleName("search-toolbar");
-
-        Label lblLookup = new Label("Statement Record ID:");
-        lblLookup.setStyleName("form-label-inline");
-        txtRecordId.setStyleName("form-control search-input");
-        txtRecordId.getElement().setAttribute("placeholder", "e.g. 500000000001");
-
-        btnLookup.setStyleName("btn btn-primary");
-        btnLookup.addClickHandler(new ClickHandler() {
-            @Override
-            public void onClick(ClickEvent event) {
-                lookupRecord();
-            }
-        });
-
-        lookupBar.add(lblLookup);
-        lookupBar.add(txtRecordId);
-        lookupBar.add(btnLookup);
-        container.add(lookupBar);
 
         statementCard.setStyleName("statement-card");
         statementCard.setVisible(false);
@@ -102,44 +78,29 @@ public class PayrollView extends Composite {
         loadUserPayrollHistory();
     }
 
-    private void lookupRecord() {
-        String input = txtRecordId.getText().trim();
-        if (input.isEmpty()) {
-            lblStatus.setText("Please enter a valid statement record ID.");
-            lblStatus.setStyleName("alert-message alert-error");
-            lblStatus.setVisible(true);
-            return;
-        }
+    private void loadStatementDetails(final long recordId) {
+        lblStatus.setVisible(false);
+        payrollService.getPayrollDetails(recordId, new AsyncCallback<PayrollRecordDTO>() {
+            @Override
+            public void onFailure(Throwable caught) {
+                lblStatus.setText("Failed to load payroll statement: " + caught.getMessage());
+                lblStatus.setStyleName("alert-message alert-error");
+                lblStatus.setVisible(true);
+                statementCard.setVisible(false);
+            }
 
-        try {
-            long recId = Long.parseLong(input);
-            lblStatus.setVisible(false);
-            payrollService.getPayrollDetails(recId, new AsyncCallback<PayrollRecordDTO>() {
-                @Override
-                public void onFailure(Throwable caught) {
-                    lblStatus.setText("Failed to load payroll statement: " + caught.getMessage());
+            @Override
+            public void onSuccess(PayrollRecordDTO rec) {
+                if (rec == null) {
+                    lblStatus.setText("No statement found for Record ID: " + recordId);
                     lblStatus.setStyleName("alert-message alert-error");
                     lblStatus.setVisible(true);
                     statementCard.setVisible(false);
+                    return;
                 }
-
-                @Override
-                public void onSuccess(PayrollRecordDTO rec) {
-                    if (rec == null) {
-                        lblStatus.setText("No statement found for Record ID: " + recId);
-                        lblStatus.setStyleName("alert-message alert-error");
-                        lblStatus.setVisible(true);
-                        statementCard.setVisible(false);
-                        return;
-                    }
-                    renderStatementDetail(rec);
-                }
-            });
-        } catch (NumberFormatException e) {
-            lblStatus.setText("Invalid record ID format. Must be a 64-bit numeric integer.");
-            lblStatus.setStyleName("alert-message alert-error");
-            lblStatus.setVisible(true);
-        }
+                renderStatementDetail(rec);
+            }
+        });
     }
 
     private void renderStatementDetail(PayrollRecordDTO rec) {
@@ -202,8 +163,7 @@ public class PayrollView extends Composite {
                     btnInspect.addClickHandler(new ClickHandler() {
                         @Override
                         public void onClick(ClickEvent event) {
-                            txtRecordId.setText(String.valueOf(rec.getRecordId()));
-                            renderStatementDetail(rec);
+                            loadStatementDetails(rec.getRecordId());
                         }
                     });
                     table.setWidget(row, 8, btnInspect);
