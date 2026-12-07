@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Global Management - Lab Solutions &amp; Security Walkthrough</title>
+    <link rel="stylesheet" href="css/intranet.css">
+    <style>
+        .solutions-container {
+            max-width: 1080px;
+            margin: 28px auto 64px;
+            padding: 0 20px;
+        }
+
+        .solutions-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            padding: 14px 18px;
+            background: #ffffff;
+            border: 1px solid #dfe4ea;
+            border-radius: 6px;
+        }
+
+        .toc-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .toc-link {
+            display: inline-block;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #243342;
+            background: #eef2f6;
+            border-radius: 4px;
+            text-decoration: none;
+        }
+
+        .toc-link:hover {
+            background: #dce4ec;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-outline {
+            background: #ffffff;
+            color: #243342;
+            border: 1px solid #cbd5e1;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #dfe4ea;
+            border-radius: 6px;
+            padding: 22px 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .card-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a2533;
+        }
+
+        .severity-badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            color: #ffffff;
+        }
+
+        .sev-critical { background-color: #c0392b; }
+        .sev-high { background-color: #d35400; }
+        .sev-medium { background-color: #2980b9; }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin: 12px 0 16px;
+            padding: 12px 14px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .meta-label {
+            font-weight: 700;
+            color: #475569;
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        code {
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12.5px;
+            background: #f1f5f9;
+            color: #0f172a;
+            padding: 1px 5px;
+            border-radius: 3px;
+        }
+
+        .code-block-wrap {
+            position: relative;
+            margin: 10px 0 14px;
+        }
+
+        pre {
+            background: #1a2533;
+            color: #e2e8f0;
+            padding: 14px 16px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: #334155;
+            color: #f8fafc;
+            border: 1px solid #475569;
+            border-radius: 4px;
+            padding: 3px 8px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .copy-btn:hover {
+            background: #475569;
+        }
+
+        details.spoiler {
+            margin-top: 12px;
+            border: 1px solid #e2e8f0;
+            border-radius: 5px;
+            background: #fafbfc;
+        }
+
+        details.spoiler > summary {
+            padding: 11px 14px;
+            font-weight: 600;
+            font-size: 13.5px;
+            color: #1e293b;
+            cursor: pointer;
+            user-select: none;
+            list-style-position: inside;
+        }
+
+        details.spoiler[open] > summary {
+            border-bottom: 1px solid #e2e8f0;
+            background: #f1f5f9;
+        }
+
+        .spoiler-body {
+            padding: 14px 16px;
+        }
+
+        .spoiler-body ol, .spoiler-body ul {
+            margin: 8px 0 12px 20px;
+        }
+
+        .spoiler-body li {
+            margin-bottom: 6px;
+        }
+
+        .ref-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 13px;
+        }
+
+        .ref-table th, .ref-table td {
+            border: 1px solid #e2e8f0;
+            padding: 8px 10px;
+            text-align: left;
+        }
+
+        .ref-table th {
+            background: #f8fafc;
+            font-weight: 700;
+            color: #334155;
+        }
+    </style>
+</head>
+<body>
+<div class="app-root">
+    <header class="apex-header">
+        <div class="apex-header-top">
+            <div class="brand-container">
+                <div class="brand-title">APEX GLOBAL MANAGEMENT</div>
+                <div class="brand-subtitle">GWT-RPC Security Lab - Solutions &amp; Remediation Guide</div>
+            </div>
+            <div class="user-badge">
+                <a href="index.html" class="btn-outline">Back to Intranet Portal</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="solutions-container">
+        <div class="solutions-toolbar">
+            <div class="toc-links">
+                <a class="toc-link" href="#gwt-rpc-ref">GWT-RPC Reference</a>
+                <a class="toc-link" href="#scenario-1">1. 64-Bit IDOR</a>
+                <a class="toc-link" href="#scenario-2">2. Hidden Admin Services</a>
+                <a class="toc-link" href="#scenario-3">3. SQL Injection</a>
+                <a class="toc-link" href="#scenario-4">4. DTO Tampering</a>
+                <a class="toc-link" href="#scenario-5">5. Stored HTML Injection</a>
+                <a class="toc-link" href="#scenario-6">6. XSRF Bypass</a>
+            </div>
+            <div class="toolbar-actions">
+                <button type="button" class="btn-outline" id="btnExpandAll">Expand All</button>
+                <button type="button" class="btn-outline" id="btnCollapseAll">Collapse All</button>
+            </div>
+        </div>
+
+        <!-- GWT-RPC Protocol & Seed Reference -->
+        <section id="gwt-rpc-ref" class="card">
+            <div class="card-header">
+                <h1 class="card-title">GWT-RPC Protocol &amp; Lab Reference</h1>
+            </div>
+            <p>
+                All RPC endpoints use HTTP <code>POST</code> with <code>Content-Type: text/x-gwt-rpc; charset=utf-8</code>
+                and GWT-RPC Version 7 pipe-delimited payloads.
+            </p>
+
+            <div class="code-block-wrap">
+                <button type="button" class="copy-btn" data-copy>Copy</button>
+                <pre>7|0|N|http://localhost:8080/intranet/|POLICY_STRONG_NAME|ServiceClassName|methodName|ParamTypeSignature|1|2|3|4|N|...</pre>
+            </div>
+
+            <ul>
+                <li><strong>Version &amp; Flags</strong>: <code>7</code> is the GWT-RPC stream version; <code>0</code> indicates standard call flags (<code>2</code> when an RPC token is included).</li>
+                <li><strong>String Table</strong>: <code>N</code> specifies the count of pipe-separated strings that follow, referenced by 1-based indices in the trailing integer stream.</li>
+                <li><strong>Responses</strong>: <code>//OK[...]</code> indicates a serialized return value; <code>//EX[...]</code> indicates a serialized server exception.</li>
+                <li><strong>64-Bit Long Encoding</strong>: Java <code>long</code> values are encoded in the index stream using GWT's custom Base64 alphabet <code>[A-Za-z0-9$_]</code> rather than raw decimal integers.</li>
+            </ul>
+
+            <h3 style="margin-top: 16px; font-size: 14px; color: #1a2533;">Seed Accounts &amp; Record IDs</h3>
+            <table class="ref-table">
+                <thead>
+                <tr>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Role</th>
+                    <th>Employee ID</th>
+                    <th>Payroll Record ID</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td><code>jdoe</code></td>
+                    <td><code>welcome123</code></td>
+                    <td><code>ROLE_EMPLOYEE</code></td>
+                    <td><code>100000000001</code></td>
+                    <td><code>500000000001</code></td>
+                </tr>
+                <tr>
+                    <td><code>asmith</code></td>
+                    <td><code>welcome123</code></td>
+                    <td><code>ROLE_EMPLOYEE</code></td>
+                    <td><code>100000000002</code></td>
+                    <td><code>500000000002</code></td>
+                </tr>
+                <tr>
+                    <td><code>mmanager</code></td>
+                    <td><code>manage2026!</code></td>
+                    <td><code>ROLE_MANAGER</code></td>
+                    <td><code>100000000003</code></td>
+                    <td><code>500000000003</code></td>
+                </tr>
+                <tr>
+                    <td><code>admin</code></td>
+                    <td><code>ApexSuperSec99!</code></td>
+                    <td><code>ROLE_ADMIN</code></td>
+                    <td><code>100000000004</code></td>
+                    <td><code>500000000004</code></td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Scenario 1 -->
+        <section id="scenario-1" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 1: IDOR / BOLA with 64-Bit Long Tokens</h2>
+                <span class="severity-badge sev-high">High</span>
+            </div>
+            <p>
+                Retrieve another employee's confidential payroll statement and banking coordinates by manipulating
+                the 64-bit <code>recordId</code> parameter in <code>PayrollService</code>.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoint</span><code>/intranet/payrollService</code></div>
+                <div><span class="meta-label">RPC Method</span><code>PayrollRecordDTO getPayrollDetails(long recordId)</code></div>
+                <div><span class="meta-label">Target Record</span><code>500000000004</code> (Executive / admin)</div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Sign in as <code>jdoe</code> (<code>welcome123</code>) and open <strong>Payroll &amp; Compensation</strong>.</li>
+                        <li>Inspect your own payroll statement (<code>record_id = 500000000001</code>) while proxying traffic through Burp Suite or browser DevTools.</li>
+                        <li>Locate the <code>POST /intranet/payrollService</code> request calling <code>getPayrollDetails</code>. Note the encoded 64-bit long token at the end of the pipe-delimited stream.</li>
+                        <li>Because GWT encodes <code>long</code> values with the <code>[A-Za-z0-9$_]</code> alphabet, incrementing the least-significant character in the token by <code>+3</code> shifts <code>500000000001</code> to <code>500000000004</code> (or you can encode <code>500000000004</code> using GWT's Base64 long format).</li>
+                        <li>Replay the modified request and observe the <code>//OK[...]</code> response returning <code>Apex Administrator</code>'s salary, bonus, and bank account details.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>// Example GWT-RPC call structure for getPayrollDetails(long)
+7|0|6|http://localhost:8080/intranet/|&lt;POLICY_STRONG_NAME&gt;|com.apex.intranet.client.service.PayrollService|getPayrollDetails|J|1|2|3|4|1|5|&lt;ENCODED_LONG_500000000004&gt;|</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>PayrollServiceImpl.getPayrollDetails(long recordId)</code> queries
+                        <code>WHERE record_id = ?</code> directly without checking the authenticated session user's
+                        <code>employeeId</code> or auditor role.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Enforce server-side object-level authorization using the session's
+                        authenticated identity before returning data:
+                    </p>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>UserSessionDTO session = (UserSessionDTO) getThreadLocalRequest().getSession().getAttribute("USER_SESSION");
+if (session == null) {
+    throw new SecurityException("Authentication required");
+}
+// Restrict query to records owned by session.getEmployeeId() unless session.isSalaryAuditor() is true.</pre>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 2 -->
+        <section id="scenario-2" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 2: Hidden Administrative Services &amp; Deferred Fragments</h2>
+                <span class="severity-badge sev-critical">Critical</span>
+            </div>
+            <p>
+                Discover privileged RPC endpoints compiled into deferred JavaScript code-splitting fragments and
+                invoke them directly without administrative authorization.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoints</span><code>/intranet/adminService</code>, <code>/intranet/systemAuditService</code></div>
+                <div><span class="meta-label">Deferred Fragment</span><code>deferredjs/{permutation}/1.cache.js</code></div>
+                <div><span class="meta-label">Key Methods</span><code>exportDatabaseDump()</code>, <code>updateUserRole(long, String)</code></div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Sign in as <code>jdoe</code>. Notice the <strong>System Administration</strong> tab is hidden in <code>NavigationHeader</code>.</li>
+                        <li>Inspect the loaded GWT permutation script (<code>intranet/*.cache.js</code>) or fetch the deferred fragment <code>intranet/deferredjs/&lt;PERMUTATION_HASH&gt;/1.cache.js</code>.</li>
+                        <li>Search the fragment for <code>adminService</code>, <code>AdminService</code>, and the 32-character serialization policy strong name (<code>*.gwt.rpc</code>).</li>
+                        <li>Craft a direct GWT-RPC <code>POST</code> request to <code>/intranet/adminService</code> invoking <code>exportDatabaseDump()</code> (zero arguments).</li>
+                        <li>Verify that the server responds with <code>//OK[...]</code> containing all user IDs, usernames, roles, and email addresses.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>curl -i -X POST "http://localhost:8080/intranet/adminService" \
+  -H "Content-Type: text/x-gwt-rpc; charset=utf-8" \
+  -H "X-GWT-Permutation: &lt;PERMUTATION_HASH&gt;" \
+  --data "7|0|4|http://localhost:8080/intranet/|&lt;ADMIN_POLICY_STRONG_NAME&gt;|com.apex.intranet.client.service.AdminService|exportDatabaseDump|1|2|3|4|0|"</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> Access control was implemented only in the client UI (<code>NavigationHeader.java</code>),
+                        while <code>AdminServiceImpl</code> and <code>SystemAuditServiceImpl</code> perform no role checks on incoming RPC calls.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Enforce role-based access control on every privileged servlet method
+                        (or in a shared servlet filter / base class) verifying <code>ROLE_ADMIN</code> from the server-side <code>HttpSession</code>.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 3 -->
+        <section id="scenario-3" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 3: SQL Injection in RPC Parameters &amp; Exception Disclosure</h2>
+                <span class="severity-badge sev-critical">Critical</span>
+            </div>
+            <p>
+                Exploit unparameterized SQL string concatenation in directory and audit search endpoints, aided by
+                verbose <code>//EX</code> exception messages.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoints</span><code>/intranet/employeeService</code>, <code>/intranet/systemAuditService</code></div>
+                <div><span class="meta-label">RPC Methods</span><code>searchEmployees(String, String)</code>, <code>queryAuditLogs(String, String)</code></div>
+                <div><span class="meta-label">Database</span>Embedded H2 (<code>employees</code>, <code>audit_logs</code>)</div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Open <strong>Employee Directory</strong> and enter a single quote <code>'</code> in the search box.</li>
+                        <li>Observe the GWT-RPC response: the server throws <code>IntranetServiceException</code> serialized as <code>//EX[...]</code> containing the raw H2 SQL syntax error.</li>
+                        <li>Supply a boolean injection payload in the search query to bypass filtering and return all records:</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>%' OR '1'='1</pre>
+                    </div>
+                    <p>
+                        You can also inject into the <code>department</code> parameter of <code>searchEmployees</code> or
+                        <code>actorFilter</code> in <code>SystemAuditService.queryAuditLogs</code>. Note that the query appends
+                        <code>ORDER BY id ASC</code>, so comments (<code>--</code>) can be used to terminate trailing clauses cleanly:
+                    </p>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>Engineering' OR 1=1 -- </pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>EmployeeServiceImpl.searchEmployees</code> and
+                        <code>SystemAuditServiceImpl.queryAuditLogs</code> build SQL strings via <code>StringBuilder.append()</code>
+                        and execute them with <code>Statement.executeQuery()</code>, while forwarding <code>e.getMessage()</code> to the client.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Use <code>PreparedStatement</code> with <code>?</code> bind parameters for all
+                        user inputs, and log detailed SQL exceptions server-side while returning generic error messages to the client.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 4 -->
+        <section id="scenario-4" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 4: Broken Object Property Authorization (DTO Tampering)</h2>
+                <span class="severity-badge sev-critical">Critical</span>
+            </div>
+            <p>
+                Escalate privileges to <code>ROLE_ADMIN</code> by modifying hidden fields on the serialized
+                <code>EmployeeDTO</code> object during a profile update.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoint</span><code>/intranet/employeeService</code></div>
+                <div><span class="meta-label">RPC Method</span><code>boolean updateProfile(EmployeeDTO profile)</code></div>
+                <div><span class="meta-label">Target Fields</span><code>role</code>, <code>salaryAuditor</code></div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Sign in as <code>jdoe</code>, open <strong>Employee Directory</strong>, and edit your own profile (Phone / Emergency Contact).</li>
+                        <li>Intercept the <code>POST /intranet/employeeService</code> request for <code>updateProfile</code>.</li>
+                        <li>In the GWT-RPC string table, locate <code>ROLE_EMPLOYEE</code> and the boolean flag index (<code>0</code> for <code>false</code>) corresponding to <code>salaryAuditor</code>.</li>
+                        <li>Change <code>ROLE_EMPLOYEE</code> to <code>ROLE_ADMIN</code> and set the <code>salaryAuditor</code> flag to <code>1</code> (<code>true</code>).</li>
+                        <li>Forward the request (server returns <code>//OK[1,0,7]</code>), then sign out and sign back in as <code>jdoe</code>. The <strong>System Administration</strong> tab is now unlocked.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>// String table modification inside updateProfile(EmployeeDTO) payload:
+Before: ...|ROLE_EMPLOYEE|...
+After:  ...|ROLE_ADMIN|...
+// And set the isSalaryAuditor boolean value in the index stream from 0 to 1.</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>EmployeeServiceImpl.updateProfile(EmployeeDTO)</code> updates
+                        <code>phone</code>, <code>emergency_contact</code>, <code>role</code>, and <code>is_salary_auditor</code>
+                        using values directly from the client-supplied DTO without checking permissions or ownership.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Use a dedicated, minimal DTO for profile updates (containing only
+                        <code>phone</code> and <code>emergencyContact</code>), and derive the target <code>employeeId</code>
+                        from the authenticated <code>HttpSession</code> rather than the request payload.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 5 -->
+        <section id="scenario-5" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 5: Stored HTML Injection via Unescaped GWT Widgets</h2>
+                <span class="severity-badge sev-high">High</span>
+            </div>
+            <p>
+                Inject arbitrary HTML and JavaScript into support tickets that render unsanitized user content
+                via GWT's <code>HTML</code> widget.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoint</span><code>/intranet/supportService</code></div>
+                <div><span class="meta-label">RPC Method</span><code>boolean submitTicket(SupportTicketDTO ticket)</code></div>
+                <div><span class="meta-label">Client Sink</span><code>new HTML(ticket.getContent())</code> in <code>SupportTicketsView</code></div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Navigate to <strong>Announcements &amp; Support</strong>.</li>
+                        <li>Enter any title and paste the following payload into the <strong>Message Body</strong> field:</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>&lt;b style="color:red"&gt;Urgent Security Notice&lt;/b&gt;&lt;img src=x onerror="console.log('XSS executed')"&gt;</pre>
+                    </div>
+                    <ol start="3">
+                        <li>Submit the ticket and reload the feed (or sign in as another user such as <code>admin</code>).</li>
+                        <li>Confirm that the bold HTML renders in the DOM and the <code>onerror</code> handler executes in the browser console.</li>
+                    </ol>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>SupportServiceImpl.submitTicket</code> stores raw HTML/JS in
+                        <code>support_tickets.content</code>, and <code>SupportTicketsView</code> renders it with
+                        <code>new HTML(...)</code> instead of escaping or sanitizing it.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Render plain-text user content with <code>new Label(...)</code> or
+                        <code>SafeHtmlUtils.fromString(...)</code> so all HTML metacharacters are entity-encoded.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 6 -->
+        <section id="scenario-6" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 6: GWT-RPC XSRF Token Enforcement Flaw</h2>
+                <span class="severity-badge sev-medium">Medium</span>
+            </div>
+            <p>
+                Bypass anti-XSRF validation on direct deposit updates by omitting or nullifying the
+                <code>xsrfToken</code> parameter in the GWT-RPC stream.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Endpoint</span><code>/intranet/payrollService</code></div>
+                <div><span class="meta-label">RPC Method</span><code>updateDirectDeposit(long, String, String, String)</code></div>
+                <div><span class="meta-label">Bypass Condition</span><code>xsrfToken == null</code> or empty string</div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Open <strong>Payroll &amp; Compensation</strong> and submit a direct deposit update (routing and account numbers).</li>
+                        <li>Intercept the <code>POST /intranet/payrollService</code> request calling <code>updateDirectDeposit</code>.</li>
+                        <li>Notice that sending an invalid token like <code>bad_token</code> fails (returns <code>false</code>) because the server checks <code>xsrfToken.startsWith("xsrf_")</code>.</li>
+                        <li>Replace the <code>xsrfToken</code> string index in the parameter stream with <code>0</code> (representing Java <code>null</code> in GWT-RPC) or an empty string entry.</li>
+                        <li>Forward the request and confirm it returns <code>//OK[1,0,7]</code> (<code>true</code>) and updates the database record.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>// In updateDirectDeposit(long employeeId, String routingNumber, String accountNumber, String xsrfToken):
+// Set the final string index (xsrfToken) to 0 (null) in the GWT-RPC index stream.</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>PayrollServiceImpl.updateDirectDeposit</code> only validates
+                        the prefix <code>"xsrf_"</code> when <code>xsrfToken != null &amp;&amp; !xsrfToken.trim().isEmpty()</code>.
+                        When null or empty, validation is skipped entirely.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Fail closed when <code>xsrfToken</code> is missing or empty, and
+                        compare it in constant time against a cryptographically random token bound to the user's server-side <code>HttpSession</code>.
+                    </p>
+                </div>
+            </details>
+        </section>
+    </main>
+</div>
+
+<script>
+    (function () {
+        var btnExpand = document.getElementById("btnExpandAll");
+        var btnCollapse = document.getElementById("btnCollapseAll");
+        var spoilers = document.querySelectorAll("details.spoiler");
+
+        btnExpand.addEventListener("click", function () {
+            for (var i = 0; i < spoilers.length; i++) {
+                spoilers[i].open = true;
+            }
+        });
+
+        btnCollapse.addEventListener("click", function () {
+            for (var i = 0; i < spoilers.length; i++) {
+                spoilers[i].open = false;
+            }
+        });
+
+        var copyButtons = document.querySelectorAll("[data-copy]");
+        for (var j = 0; j < copyButtons.length; j++) {
+            copyButtons[j].addEventListener("click", function (e) {
+                var btn = e.currentTarget;
+                var pre = btn.parentElement.querySelector("pre");
+                if (!pre) return;
+                navigator.clipboard.writeText(pre.textContent).then(function () {
+                    var orig = btn.textContent;
+                    btn.textContent = "Copied";
+                    setTimeout(function () { btn.textContent = orig; }, 1200);
+                });
+            });
+        }
+    })();
+</script>
+</body>
+</html>
