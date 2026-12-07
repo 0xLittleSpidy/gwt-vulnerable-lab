@@ -327,28 +327,27 @@
             </div>
             <p>
                 Retrieve another employee's confidential payroll statement and banking coordinates by manipulating
-                the 64-bit <code>recordId</code> parameter in <code>PayrollService</code>.
+                the 64-bit <code>employeeId</code> (or <code>recordId</code>) parameter in <code>PayrollService</code>.
             </p>
             <div class="meta-grid">
                 <div><span class="meta-label">Endpoint</span><code>/intranet/payrollService</code></div>
-                <div><span class="meta-label">RPC Method</span><code>PayrollRecordDTO getPayrollDetails(long recordId)</code></div>
-                <div><span class="meta-label">Target Record</span><code>500000000004</code> (Executive / admin)</div>
+                <div><span class="meta-label">RPC Method</span><code>List&lt;PayrollRecordDTO&gt; getEmployeePayrollHistory(long employeeId)</code></div>
+                <div><span class="meta-label">Target ID</span><code>100000000004</code> (Executive / admin)</div>
             </div>
 
             <details class="spoiler">
                 <summary>Walkthrough &amp; Solution</summary>
                 <div class="spoiler-body">
                     <ol>
-                        <li>Sign in as <code>jdoe</code> (<code>welcome123</code>) and open <strong>Payroll &amp; Compensation</strong>.</li>
-                        <li>Click <strong>Inspect</strong> on your own payroll statement (<code>record_id = 500000000001</code>) while proxying traffic through Burp Suite or browser DevTools.</li>
-                        <li>Locate the <code>POST /intranet/payrollService</code> request calling <code>getPayrollDetails</code>. Note the encoded 64-bit long token at the end of the pipe-delimited stream.</li>
-                        <li>Because GWT encodes <code>long</code> values with the <code>[A-Za-z0-9$_]</code> alphabet, incrementing the least-significant character in the token by <code>+3</code> shifts <code>500000000001</code> to <code>500000000004</code> (or you can encode <code>500000000004</code> using GWT's Base64 long format).</li>
-                        <li>Replay the modified request and observe the <code>//OK[...]</code> response returning <code>Apex Administrator</code>'s salary, bonus, and bank account details.</li>
+                        <li>Sign in as <code>jdoe</code> (<code>welcome123</code>) and open <strong>Payroll &amp; Compensation</strong> while proxying traffic through Burp Suite or browser DevTools.</li>
+                        <li>Locate the automatic <code>POST /intranet/payrollService</code> request calling <code>getEmployeePayrollHistory</code> for your employee ID (<code>100000000001</code>). Note the encoded 64-bit long token at the end of the pipe-delimited stream.</li>
+                        <li>Because GWT encodes <code>long</code> values with the <code>[A-Za-z0-9$_]</code> alphabet, incrementing the least-significant character in the token by <code>+3</code> shifts <code>100000000001</code> to <code>100000000004</code> (<code>admin</code>'s employee ID).</li>
+                        <li>Replay the modified request and observe the <code>//OK[...]</code> response returning <code>Apex Administrator</code>'s salary, bonus, and bank account details. (The service also exposes <code>getPayrollDetails(long recordId)</code> with the same missing authorization check for <code>500000000004</code>.)</li>
                     </ol>
                     <div class="code-block-wrap">
                         <button type="button" class="copy-btn" data-copy>Copy</button>
-                        <pre>// Example GWT-RPC call structure for getPayrollDetails(long)
-7|0|6|http://localhost:8080/intranet/|&lt;POLICY_STRONG_NAME&gt;|com.apex.intranet.client.service.PayrollService|getPayrollDetails|J|1|2|3|4|1|5|&lt;ENCODED_LONG_500000000004&gt;|</pre>
+                        <pre>// Example GWT-RPC call structure for getEmployeePayrollHistory(long)
+7|0|6|https://apex-gwt-intranet.onrender.com/intranet/|&lt;POLICY_STRONG_NAME&gt;|com.apex.intranet.client.service.PayrollService|getEmployeePayrollHistory|J|1|2|3|4|1|5|&lt;ENCODED_LONG_100000000004&gt;|</pre>
                     </div>
                 </div>
             </details>
@@ -357,9 +356,9 @@
                 <summary>Root Cause &amp; Remediation</summary>
                 <div class="spoiler-body">
                     <p>
-                        <strong>Root Cause:</strong> <code>PayrollServiceImpl.getPayrollDetails(long recordId)</code> queries
-                        <code>WHERE record_id = ?</code> directly without checking the authenticated session user's
-                        <code>employeeId</code> or auditor role.
+                        <strong>Root Cause:</strong> <code>PayrollServiceImpl.getEmployeePayrollHistory(long employeeId)</code> and
+                        <code>getPayrollDetails(long recordId)</code> query <code>payroll_records</code> directly without checking
+                        the authenticated session user's <code>employeeId</code> or auditor role.
                     </p>
                     <p style="margin-top: 8px;">
                         <strong>Remediation:</strong> Enforce server-side object-level authorization using the session's

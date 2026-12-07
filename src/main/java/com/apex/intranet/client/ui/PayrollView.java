@@ -28,9 +28,6 @@ public class PayrollView extends Composite {
     private final Label lblStatus = new Label();
     private final FlexTable table = new FlexTable();
 
-    // Statement detail card (loaded via Inspect -> getPayrollDetails RPC)
-    private final FlowPanel statementCard = new FlowPanel();
-
     // Direct deposit update
     private final TextBox txtRouting = new TextBox();
     private final TextBox txtAccount = new TextBox();
@@ -50,10 +47,6 @@ public class PayrollView extends Composite {
         lblStatus.setVisible(false);
         container.add(lblStatus);
 
-        statementCard.setStyleName("statement-card");
-        statementCard.setVisible(false);
-        container.add(statementCard);
-
         // Payroll Table
         HTML subhead = new HTML("<h3 class='section-subtitle'>Disbursement History for Your Account</h3>");
         container.add(subhead);
@@ -68,7 +61,6 @@ public class PayrollView extends Composite {
         table.setText(0, 5, "Net Disbursement");
         table.setText(0, 6, "Bank Routing");
         table.setText(0, 7, "Account #");
-        table.setText(0, 8, "Action");
         container.add(table);
 
         // Direct Deposit Form
@@ -76,51 +68,6 @@ public class PayrollView extends Composite {
 
         initWidget(container);
         loadUserPayrollHistory();
-    }
-
-    private void loadStatementDetails(final long recordId) {
-        lblStatus.setVisible(false);
-        payrollService.getPayrollDetails(recordId, new AsyncCallback<PayrollRecordDTO>() {
-            @Override
-            public void onFailure(Throwable caught) {
-                lblStatus.setText("Failed to load payroll statement: " + caught.getMessage());
-                lblStatus.setStyleName("alert-message alert-error");
-                lblStatus.setVisible(true);
-                statementCard.setVisible(false);
-            }
-
-            @Override
-            public void onSuccess(PayrollRecordDTO rec) {
-                if (rec == null) {
-                    lblStatus.setText("No statement found for Record ID: " + recordId);
-                    lblStatus.setStyleName("alert-message alert-error");
-                    lblStatus.setVisible(true);
-                    statementCard.setVisible(false);
-                    return;
-                }
-                renderStatementDetail(rec);
-            }
-        });
-    }
-
-    private void renderStatementDetail(PayrollRecordDTO rec) {
-        statementCard.clear();
-        NumberFormat cur = NumberFormat.getCurrencyFormat("USD");
-
-        HTML html = new HTML(
-            "<div class='statement-box'>" +
-            "  <div class='statement-header'>Disbursement Statement #" + rec.getRecordId() + " (" + rec.getPayPeriod() + ")</div>" +
-            "  <div class='statement-row'><strong>Employee:</strong> " + rec.getEmployeeName() + " (ID: " + rec.getEmployeeId() + ")</div>" +
-            "  <div class='statement-row'><strong>Department:</strong> " + rec.getDepartment() + "</div>" +
-            "  <div class='statement-row'><strong>Base Salary:</strong> " + cur.format(rec.getBaseSalary()) + "</div>" +
-            "  <div class='statement-row'><strong>Bonus:</strong> " + cur.format(rec.getBonus()) + "</div>" +
-            "  <div class='statement-row'><strong>Deductions:</strong> " + cur.format(rec.getDeductions()) + "</div>" +
-            "  <div class='statement-row highlight-net'><strong>Net Payout:</strong> " + cur.format(rec.getNetPay()) + "</div>" +
-            "  <div class='statement-row'><strong>Disbursed To:</strong> Routing " + rec.getBankRoutingNumber() + " | Account " + rec.getBankAccountNumber() + "</div>" +
-            "</div>"
-        );
-        statementCard.add(html);
-        statementCard.setVisible(true);
     }
 
     private void loadUserPayrollHistory() {
@@ -141,7 +88,7 @@ public class PayrollView extends Composite {
 
                 if (records == null || records.isEmpty()) {
                     table.setText(1, 0, "No previous payroll statements on file.");
-                    table.getFlexCellFormatter().setColSpan(1, 0, 9);
+                    table.getFlexCellFormatter().setColSpan(1, 0, 8);
                     return;
                 }
 
@@ -157,16 +104,6 @@ public class PayrollView extends Composite {
                     table.setText(row, 5, cur.format(rec.getNetPay()));
                     table.setText(row, 6, rec.getBankRoutingNumber());
                     table.setText(row, 7, rec.getBankAccountNumber());
-
-                    Button btnInspect = new Button("Inspect");
-                    btnInspect.setStyleName("btn btn-sm btn-outline-secondary");
-                    btnInspect.addClickHandler(new ClickHandler() {
-                        @Override
-                        public void onClick(ClickEvent event) {
-                            loadStatementDetails(rec.getRecordId());
-                        }
-                    });
-                    table.setWidget(row, 8, btnInspect);
                 }
             }
         });
