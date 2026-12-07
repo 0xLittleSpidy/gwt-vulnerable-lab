@@ -5,7 +5,7 @@
 
 A realistic corporate intranet web application built with Google Web Toolkit (GWT 2.11.0), Java 17, and Tomcat 9, designed for security research, source-code analysis, and penetration testing practice against GWT-RPC endpoints.
 
-The application reflects a genuine corporate staff portal with multi-permutation compilation, deferred JavaScript code-splitting, an embedded H2 database, and six intentional GWT-RPC vulnerabilities.
+The application reflects a genuine corporate staff portal with multi-permutation compilation, deferred JavaScript code-splitting, an embedded H2 database, and eight intentional GWT-RPC vulnerabilities.
 
 ---
 
@@ -221,6 +221,31 @@ When analyzing parameters representing database IDs or monetary amounts typed as
   2. Modify the `xsrfToken` parameter in the GWT-RPC stream to an empty string or null token representation.
   3. Forward the request to the server.
   4. Verify that the bank account details update successfully (`true`), demonstrating improper token validation.
+
+---
+
+### Scenario 7: Permutation-Specific Service Exposure (`gecko1_8` vs `safari`)
+- **Endpoint**: `/intranet/diagnosticsService`
+- **Method**: `String getServerDiagnostics()`
+- **Vulnerability**: Permutation-gated client functionality exposing an unauthenticated backend diagnostics endpoint.
+- **Description**: `ApexIntranet.gwt.xml` uses `<replace-with>` conditioned on `user.agent` so `DiagnosticsService` is only compiled into the `gecko1_8` (Firefox) permutation. Users browsing on Chrome/Safari (`safari` permutation) never see `DiagnosticsService` in their loaded `.cache.js` bundle, because GWT dead-code-eliminates it from the `safari` permutation.
+- **Testing Approach**:
+  1. Inspect `intranet.nocache.js` to enumerate all compiled permutation hashes (`safari` and `gecko1_8`).
+  2. Fetch and inspect the `gecko1_8` `.cache.js` bundle (or switch `User-Agent` to Firefox and reload the portal).
+  3. Discover `diagnosticsService` / `getServerDiagnostics` and its policy strong name.
+  4. Send a GWT-RPC `POST` to `/intranet/diagnosticsService` to retrieve internal JVM, database URL, and API key details without authentication.
+
+---
+
+### Scenario 8: Completely Hidden Backend Service (Unreferenced in Client JS)
+- **Endpoint**: `/intranet/backupService`
+- **Method**: `String exportVaultSecrets(String token)`
+- **Vulnerability**: Unreferenced server-side GWT-RPC servlet exposed without authentication and accepting `LegacySerializationPolicy` fallback.
+- **Description**: `BackupService` (`BackupServiceImpl`) is mapped in `WEB-INF/web.xml` at `/intranet/backupService`, but is never referenced by `GWT.create(...)` anywhere in the client codebase. As a result, it does not appear in any compiled `.cache.js` or `.gwt.rpc` file, yet the servlet remains reachable on the server.
+- **Testing Approach**:
+  1. Discover `/intranet/backupService` via source-code review (`web.xml`) or endpoint enumeration.
+  2. Construct a GWT-RPC v7 `POST` payload targeting `com.apex.intranet.client.service.BackupService` and method `exportVaultSecrets` with a `java.lang.String` parameter.
+  3. Because `BackupServiceImpl` falls back to `RPC.getDefaultSerializationPolicy()` when no `.gwt.rpc` file exists, the server processes the request and returns `//OK` containing vault credentials and signing secrets.
 
 ---
 

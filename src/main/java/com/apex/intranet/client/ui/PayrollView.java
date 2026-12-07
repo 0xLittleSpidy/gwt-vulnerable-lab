@@ -56,7 +56,7 @@ public class PayrollView extends Composite {
         table.setText(0, 1, "Pay Period");
         table.setText(0, 2, "Base Salary");
         table.setText(0, 3, "Bonus");
-        table.setText(0, 4, "Net Disbursement");
+        table.setText(0, 4, "Salary");
         table.setText(0, 5, "Account #");
         container.add(table);
 
@@ -89,7 +89,7 @@ public class PayrollView extends Composite {
                     return;
                 }
 
-                NumberFormat cur = NumberFormat.getCurrencyFormat("USD");
+                NumberFormat cur = NumberFormat.getFormat("$#,##0.00");
                 for (int i = 0; i < records.size(); i++) {
                     final PayrollRecordDTO rec = records.get(i);
                     int row = i + 1;

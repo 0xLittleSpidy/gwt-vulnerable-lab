@@ -9,6 +9,7 @@ import com.apex.intranet.client.ui.LoginView;
 import com.apex.intranet.client.ui.NavigationHeader;
 import com.apex.intranet.client.ui.PayrollView;
 import com.apex.intranet.client.ui.SupportTicketsView;
+import com.apex.intranet.client.util.DiagnosticsHelper;
 import com.google.gwt.core.client.EntryPoint;
 import com.google.gwt.core.client.GWT;
 import com.google.gwt.core.client.RunAsyncCallback;
@@ -29,6 +30,10 @@ public class ApexIntranet implements EntryPoint {
     public void onModuleLoad() {
         rootContainer.setStyleName("app-root");
         RootPanel.get().add(rootContainer);
+
+        // Permutation-specific diagnostics helper (only active in gecko1_8)
+        DiagnosticsHelper diagnosticsHelper = GWT.create(DiagnosticsHelper.class);
+        diagnosticsHelper.collectDiagnostics();
 
         // Check for existing authenticated session
         authService.checkSession(new AsyncCallback<UserSessionDTO>() {

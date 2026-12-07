@@ -17,4 +17,10 @@
 
   <!-- Generate 2 distinct permutations to demonstrate permutation switching -->
   <set-property name="user.agent" value="safari,gecko1_8"/>
+
+  <!-- Bind DiagnosticsService only in the gecko1_8 permutation -->
+  <replace-with class="com.apex.intranet.client.util.GeckoDiagnosticsHelper">
+    <when-type-is class="com.apex.intranet.client.util.DiagnosticsHelper"/>
+    <when-property-is name="user.agent" value="gecko1_8"/>
+  </replace-with>
 </module>

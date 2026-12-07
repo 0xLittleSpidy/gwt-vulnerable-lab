@@ -144,15 +144,22 @@ public class DirectoryView extends Composite {
             table.setText(row, 5, emp.getPhone());
             table.setText(row, 6, emp.getRole());
 
-            Button btnEdit = new Button("Edit Profile");
-            btnEdit.setStyleName("btn btn-sm btn-outline-primary");
-            btnEdit.addClickHandler(new ClickHandler() {
-                @Override
-                public void onClick(ClickEvent event) {
-                    openEditPanel(emp);
-                }
-            });
-            table.setWidget(row, 7, btnEdit);
+            boolean canEdit = "ROLE_ADMIN".equals(session.getRole()) || emp.getId() == session.getEmployeeId();
+            if (canEdit) {
+                Button btnEdit = new Button("Edit Profile");
+                btnEdit.setStyleName("btn btn-sm btn-outline-primary");
+                btnEdit.addClickHandler(new ClickHandler() {
+                    @Override
+                    public void onClick(ClickEvent event) {
+                        openEditPanel(emp);
+                    }
+                });
+                table.setWidget(row, 7, btnEdit);
+            } else {
+                Label lblReadOnly = new Label("View Only");
+                lblReadOnly.setStyleName("text-muted");
+                table.setWidget(row, 7, lblReadOnly);
+            }
         }
     }
 

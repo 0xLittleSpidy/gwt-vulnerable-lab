@@ -72,6 +72,26 @@
         <url-pattern>/intranet/systemAuditService</url-pattern>
     </servlet-mapping>
 
+    <!-- Permutation-Specific Diagnostics Service -->
+    <servlet>
+        <servlet-name>diagnosticsServiceServlet</servlet-name>
+        <servlet-class>com.apex.intranet.server.service.DiagnosticsServiceImpl</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>diagnosticsServiceServlet</servlet-name>
+        <url-pattern>/intranet/diagnosticsService</url-pattern>
+    </servlet-mapping>
+
+    <!-- Hidden Backend Backup Service (not referenced in client JS) -->
+    <servlet>
+        <servlet-name>backupServiceServlet</servlet-name>
+        <servlet-class>com.apex.intranet.server.service.BackupServiceImpl</servlet-class>
+    </servlet>
+    <servlet-mapping>
+        <servlet-name>backupServiceServlet</servlet-name>
+        <url-pattern>/intranet/backupService</url-pattern>
+    </servlet-mapping>
+
     <!-- Session Configuration -->
     <session-config>
         <session-timeout>60</session-timeout>
