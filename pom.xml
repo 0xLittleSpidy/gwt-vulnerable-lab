@@ -96,6 +96,8 @@
                     </modules>
                     <warSourceDirectory>${basedir}/src/main/webapp</warSourceDirectory>
                     <webappDirectory>${project.build.directory}/${project.build.finalName}</webappDirectory>
+                    <deploy>${project.build.directory}/${project.build.finalName}/intranet-debug</deploy>
+                    <saveSource>true</saveSource>
                     <style>OBF</style>
                     <failOnError>true</failOnError>
                     <extraJvmArgs>-Xmx1024m --add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/java.util=ALL-UNNAMED</extraJvmArgs>

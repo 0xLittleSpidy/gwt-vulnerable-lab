@@ -248,6 +248,8 @@
                 <a class="toc-link" href="#scenario-6">6. XSRF Bypass</a>
                 <a class="toc-link" href="#scenario-7">7. Permutation-Only Service</a>
                 <a class="toc-link" href="#scenario-8">8. Hidden Backend Service</a>
+                <a class="toc-link" href="#scenario-9">9. Exposed Source Maps</a>
+                <a class="toc-link" href="#scenario-10">10. Exposed SymbolMaps</a>
             </div>
             <div class="toolbar-actions">
                 <button type="button" class="btn-outline" id="btnExpandAll">Expand All</button>
@@ -737,6 +739,103 @@ After:  ...|ROLE_ADMIN|...
                     <p style="margin-top: 8px;">
                         <strong>Remediation:</strong> Remove unused/legacy servlets from <code>web.xml</code>, require strict
                         authentication and role checks on all endpoints, and never fall back to permissive serialization policies.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 9 -->
+        <section id="scenario-9" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 9: Exposed GWT Source Maps</h2>
+                <span class="severity-badge sev-medium">Medium</span>
+            </div>
+            <p>
+                Recover original Java package paths, class names, and symbol names from a production
+                <code>OBF</code> build by following the exposed <code>sourceMappingURL</code> directive.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">Artifact Path</span><code>/intranet-debug/intranet/symbolMaps/&lt;HASH&gt;_sourceMap0.json</code></div>
+                <div><span class="meta-label">Misconfiguration</span><code>compiler.useSourceMaps=true</code></div>
+                <div><span class="meta-label">Impact</span>Deobfuscates client Java structure</div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Fetch any loaded <code>/intranet/&lt;HASH&gt;.cache.js</code> file and inspect the final lines.</li>
+                        <li>Observe the <code>//# sourceMappingURL=/intranet-debug/intranet/symbolMaps/&lt;HASH&gt;_sourceMap0.json</code> comment.</li>
+                        <li>Fetch that JSON file (and <code>_sourceMap1.json</code> for the deferred admin fragment) directly in the browser or with <code>curl</code>.</li>
+                        <li>Inspect the <code>"sources"</code> and <code>"names"</code> fields to recover original Java file paths and identifiers.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>curl -s https://apex-gwt-intranet.onrender.com/intranet/&lt;PERMUTATION_HASH&gt;.cache.js | tail -n 5
+curl -s https://apex-gwt-intranet.onrender.com/intranet-debug/intranet/symbolMaps/&lt;PERMUTATION_HASH&gt;_sourceMap0.json | head -c 500</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>ApexIntranet.gwt.xml</code> enables <code>compiler.useSourceMaps</code>
+                        and <code>includeSourceMapUrl</code>, and <code>pom.xml</code> outputs deploy artifacts into the public
+                        <code>intranet-debug/</code> webroot directory.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Disable <code>compiler.useSourceMaps</code> in production builds or
+                        keep <code>deploy</code> artifacts strictly inside <code>WEB-INF/deploy/</code> where Tomcat blocks public HTTP access.
+                    </p>
+                </div>
+            </details>
+        </section>
+
+        <!-- Scenario 10 -->
+        <section id="scenario-10" class="card">
+            <div class="card-header">
+                <h2 class="card-title">Scenario 10: Exposed GWT SymbolMaps &amp; RPC Manifest</h2>
+                <span class="severity-badge sev-medium">Medium</span>
+            </div>
+            <p>
+                Download GWT compiler <code>.symbolMap</code> and <code>rpcPolicyManifest/manifest.txt</code> files
+                from the public webroot to map every obfuscated JS function back to its Java class, method, and line number.
+            </p>
+            <div class="meta-grid">
+                <div><span class="meta-label">SymbolMap</span><code>/intranet-debug/intranet/symbolMaps/&lt;HASH&gt;.symbolMap</code></div>
+                <div><span class="meta-label">RPC Manifest</span><code>/intranet-debug/intranet/rpcPolicyManifest/manifest.txt</code></div>
+                <div><span class="meta-label">Misconfiguration</span>Public <code>&lt;deploy&gt;</code> directory</div>
+            </div>
+
+            <details class="spoiler">
+                <summary>Walkthrough &amp; Solution</summary>
+                <div class="spoiler-body">
+                    <ol>
+                        <li>Request <code>/intranet-debug/intranet/rpcPolicyManifest/manifest.txt</code> to enumerate every compiled GWT-RPC service interface and its <code>.gwt.rpc</code> policy file.</li>
+                        <li>Request <code>/intranet-debug/intranet/symbolMaps/&lt;PERMUTATION_HASH&gt;.symbolMap</code>.</li>
+                        <li>Search the <code>.symbolMap</code> for any obfuscated JS function name (e.g., <code>xd</code>, <code>vd</code>) to see its exact Java class, method signature, and source file line number.</li>
+                    </ol>
+                    <div class="code-block-wrap">
+                        <button type="button" class="copy-btn" data-copy>Copy</button>
+                        <pre>curl -s https://apex-gwt-intranet.onrender.com/intranet-debug/intranet/rpcPolicyManifest/manifest.txt
+curl -s https://apex-gwt-intranet.onrender.com/intranet-debug/intranet/symbolMaps/&lt;PERMUTATION_HASH&gt;.symbolMap | head -n 20</pre>
+                    </div>
+                </div>
+            </details>
+
+            <details class="spoiler">
+                <summary>Root Cause &amp; Remediation</summary>
+                <div class="spoiler-body">
+                    <p>
+                        <strong>Root Cause:</strong> <code>pom.xml</code> sets <code>&lt;deploy&gt;</code> to
+                        <code>${project.build.directory}/${project.build.finalName}/intranet-debug</code> instead of
+                        the default <code>WEB-INF/deploy</code>, exposing internal compiler metadata over HTTP.
+                    </p>
+                    <p style="margin-top: 8px;">
+                        <strong>Remediation:</strong> Always keep GWT <code>-deploy</code> output inside
+                        <code>WEB-INF/deploy/</code> or exclude debug artifacts from the production WAR package.
                     </p>
                 </div>
             </details>

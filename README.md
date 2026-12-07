@@ -5,7 +5,7 @@
 
 A realistic corporate intranet web application built with Google Web Toolkit (GWT 2.11.0), Java 17, and Tomcat 9, designed for security research, source-code analysis, and penetration testing practice against GWT-RPC endpoints.
 
-The application reflects a genuine corporate staff portal with multi-permutation compilation, deferred JavaScript code-splitting, an embedded H2 database, and eight intentional GWT-RPC vulnerabilities.
+The application reflects a genuine corporate staff portal with multi-permutation compilation, deferred JavaScript code-splitting, an embedded H2 database, and ten intentional GWT-RPC and build-configuration vulnerabilities.
 
 ---
 
@@ -246,6 +246,27 @@ When analyzing parameters representing database IDs or monetary amounts typed as
   1. Discover `/intranet/backupService` via source-code review (`web.xml`) or endpoint enumeration.
   2. Construct a GWT-RPC v7 `POST` payload targeting `com.apex.intranet.client.service.BackupService` and method `exportVaultSecrets` with a `java.lang.String` parameter.
   3. Because `BackupServiceImpl` falls back to `RPC.getDefaultSerializationPolicy()` when no `.gwt.rpc` file exists, the server processes the request and returns `//OK` containing vault credentials and signing secrets.
+
+---
+
+### Scenario 9: Exposed GWT Source Maps (`.js.map` / `sourceMap0.json`)
+- **Path**: `/intranet-debug/intranet/symbolMaps/<PERMUTATION_HASH>_sourceMap0.json`
+- **Vulnerability**: Debug source maps enabled (`compiler.useSourceMaps=true`, `includeSourceMapUrl`) and deployed in a public webroot directory.
+- **Description**: Although the application compiles with `<style>OBF</style>`, each `.cache.js` permutation ends with `//# sourceMappingURL=/intranet-debug/intranet/symbolMaps/<HASH>_sourceMap0.json`. Fetching the source map reveals original Java file paths, class names, and symbol names.
+- **Testing Approach**:
+  1. Inspect the tail of any loaded `<HASH>.cache.js` bundle for the `//# sourceMappingURL=` directive.
+  2. Fetch the referenced `_sourceMap0.json` (and `_sourceMap1.json` for deferred fragments).
+  3. Inspect the `"sources"` and `"names"` arrays to recover original Java package/class/method identifiers.
+
+---
+
+### Scenario 10: Exposed GWT `symbolMaps` & `rpcPolicyManifest`
+- **Path**: `/intranet-debug/intranet/symbolMaps/<PERMUTATION_HASH>.symbolMap` and `/intranet-debug/intranet/rpcPolicyManifest/manifest.txt`
+- **Vulnerability**: GWT compiler deploy artifacts exposed publicly outside `WEB-INF/deploy/`.
+- **Description**: `pom.xml` configures `<deploy>` to output into `/intranet-debug/` instead of `WEB-INF/deploy/`. Anyone can download the `.symbolMap` files (mapping every obfuscated JS symbol like `xd`, `vd`, `Hc` back to its exact Java class, method, and line number) and `rpcPolicyManifest/manifest.txt` (listing every RPC service and its `.gwt.rpc` policy hash).
+- **Testing Approach**:
+  1. Request `/intranet-debug/intranet/rpcPolicyManifest/manifest.txt` to list all compiled GWT-RPC services and policy strong names.
+  2. Request `/intranet-debug/intranet/symbolMaps/<PERMUTATION_HASH>.symbolMap` to map every obfuscated JS function in `.cache.js` back to its original Java signature.
 
 ---
 
